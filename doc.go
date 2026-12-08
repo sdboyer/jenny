@@ -136,9 +136,10 @@
 // observer of each call it makes as the call returns: each generator func,
 // adapter func and [FileMapper], with what it was given and what it returned,
 // and each check of jenny's own that fails (see [Call]). Generate returns one
-// error that joins every failure, each labeled; an observer sees each failure
-// on its own, as the func returned it. That serves logging and telemetry, and
-// a test framework that judges each generator's result apart from the rest.
+// error that joins every failure; an observer sees each failure on its own,
+// as the func returned it, before jenny labels it. That serves logging and
+// telemetry, and a test framework that judges each generator's result apart
+// from the rest.
 //
 // # Drawing a pipeline
 //

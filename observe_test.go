@@ -532,6 +532,11 @@ func TestGenerateWithMapper(t *testing.T) {
 	if got := contents(rec.calls[1].Files)["a.o2o"]; got != "A" {
 		t.Errorf("mapper's File has content %q, want %q", got, "A")
 	}
+	// A mapper that returns new content leaves what an earlier Call holds as
+	// it was.
+	if got := contents(rec.calls[0].Files)["a.o2o"]; got != "a" {
+		t.Errorf("generator's File has content %q after the mapper, want %q", got, "a")
+	}
 
 	t.Run("error", func(t *testing.T) {
 		j, line := o.Map(failsOnB), thisLine()

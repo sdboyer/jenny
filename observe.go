@@ -81,7 +81,11 @@ func (k Kind) String() string {
 // and Builder.PrefixBy each run their jennies as a Pipeline, so two of those
 // jennies that make a File at the same path fail a "Pipeline" check.
 //
-// In, Out and Files are fresh slices, which an observer may keep.
+// In, Out and Files are fresh slices, which an observer may keep. The Files
+// in them share their content with the run, as Files do throughout jenny: a
+// FileMapper that changes a File's content in place, such as a [BytesMapper]
+// func that writes to the data it's given, changes what earlier Calls hold
+// too. A FileMapper that returns new content leaves them as they were.
 type Call struct {
 	Kind  Kind
 	Name  string
@@ -97,10 +101,12 @@ type Call struct {
 // each holds. GenerateWith(nil, in...) is Generate(in...).
 //
 // obs is called synchronously, on the goroutine running GenerateWith, in the
-// order the calls are made. A [Check] is reported after the call whose result
-// failed it. obs must not modify what a Call holds, and given one that
-// doesn't, GenerateWith returns exactly what Generate returns. A panic in obs
-// propagates.
+// order the calls are made. A [Check] is reported after the calls whose
+// results it checked. [Builder.New] checks what its func returned for every
+// input at once, so for a func that takes one input, its Check comes after
+// the call for the last input. obs must not modify what a Call holds, and
+// given one that doesn't, GenerateWith returns exactly what Generate returns.
+// A panic in obs propagates.
 //
 // obs is told of the calls the jenny's composition makes, and of nothing that
 // happens inside them. A generator func that calls another jenny's Generate
