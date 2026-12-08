@@ -666,8 +666,10 @@ func TestGenerateWithChecks(t *testing.T) {
 			if err == nil {
 				t.Fatal("GenerateWith succeeded")
 			}
-			// Only New's check and PrefixBy's directory check are labeled,
-			// so the rest are in GenerateWith's error as they are.
+			// Only New's check and PrefixBy's directory check are labeled
+			// where they're made. The rest are in GenerateWith's error as
+			// they are, or labeled with an input by a single-input Adapt,
+			// and errors.Is finds them either way.
 			errsIn(t, rec, err)
 		})
 	}

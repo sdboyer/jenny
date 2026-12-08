@@ -8,7 +8,7 @@ jenny is built on one constraint: **a jenny maps an input type to a file with a 
 
 The constraint is enforced by the language, not by convention. A jenny's signature is inputs in and files out, and its func never sees what other jennies produce. Where a hand-rolled generator would add a knob and a conditional, a jenny-based one usually adds a jenny. That doesn't guarantee cleanly defined responsibilities, but it tends to produce them.
 
-Generator funcs are plain Go that turn inputs into files, written however you like. Everything between them is composition. You combine jennies into one tree that reads like the output it produces, and the framework does the plumbing. Then you write the result to disk, or in CI, check that what's on disk is up to date. You can also draw the tree, to see what it produces where without running it, or run it with an observer that's told of each call it makes.
+Generator funcs are plain Go that turn inputs into files, written however you like. Everything between them is composition. You combine jennies into one tree that reads like the output it produces, and the framework does the plumbing. Then you write the result to disk, or in CI, check that what's on disk is up to date. You can also draw the tree, to see what it produces where without running it, or run it with an observer that's told of each call it makes ([`GenerateWith`](https://pkg.go.dev/github.com/sdboyer/jenny#Jenny.GenerateWith)).
 
 The walkthrough below builds a generator for a small API one piece at a time. Every snippet is from [readme_test.go](readme_test.go), which checks the outputs shown here.
 
