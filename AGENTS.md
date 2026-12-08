@@ -30,4 +30,25 @@ jennylint is a separate module, so changes to it also need `go vet`,
 Before finalizing an approach that touches any of these, run `thresh check` and
 read the taps. They are facts about your diff, not opinions, and they never block.
 
-- **jenny-ctor** (`choke-point`): in *.go, only newJenny may construct Jenny. Constructing it elsewhere skips what the choke point enforces.
+- **jenny-ctor** (`choke-point`): Every Jenny is constructed by newJenny. Constructing one elsewhere bypasses the single place that guarantees a Jenny's run func shape.
+  in *.go, only newJenny may construct Jenny. Constructing it elsewhere skips what the choke point enforces.
+
+### Recording whether a tap helped
+
+Each tap carries an ID (`#<id>`). Once it is clear whether a tap was useful (not
+before), record a verdict:
+
+    thresh verdict <id> --by origin --useful yes|no|unclear --evidence "what happened"
+
+Use `--by origin` if the tap was delivered to you; `--by sweep` if you are reviewing
+the work afterwards.
+
+- **yes**: the tap caused or confirmed something observable: the diff changed, a
+  co-owner was consulted, a version or compatibility decision was revisited, or you
+  explicitly checked that the crossing was intended.
+- **no**: the tap was true, but nothing followed and nothing needed to.
+- **unclear**: it can't be determined (e.g. the work was abandoned).
+- If the tap misstated the diff, pass `--inaccurate` instead of `--useful`: that is a
+  thresh bug, not a judgment.
+
+A verdict is a record, never a request: it does not change what thresh reports.

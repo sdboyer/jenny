@@ -1,0 +1,10 @@
+# Thresh seams for jenny. `thresh explain` renders them as the "Thresh seams"
+# section of AGENTS.md.
+
+seams:
+  jenny-ctor:
+    kind: choke-point
+    purpose: "Every Jenny is constructed by newJenny. Constructing one elsewhere bypasses the single place that guarantees a Jenny's run func shape."
+    paths: ["*.go"]
+    type: Jenny
+    onlyIn: [newJenny]
