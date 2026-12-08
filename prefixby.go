@@ -32,7 +32,7 @@ import (
 // the parent's Builder outside the Adapt.
 func (b Builder[I]) PrefixBy(dir func(I) string, js ...Jenny[I]) Jenny[I] {
 	sub := Pipeline(js...)
-	return newJenny(func(in ...I) (Files, error) {
+	return newJenny(func(obs func(Call), in ...I) (Files, error) {
 		var (
 			all  Files
 			errs []error
@@ -41,6 +41,9 @@ func (b Builder[I]) PrefixBy(dir func(I) string, js ...Jenny[I]) Jenny[I] {
 			d := path.Clean(dir(item))
 			if d != "." {
 				if err := checkPath(d); err != nil {
+					if obs != nil {
+						obs(Call{Kind: Check, Name: "PrefixBy", In: []any{item}, Err: err})
+					}
 					err = fmt.Errorf("PrefixBy: %w", err)
 					if b.inputName != nil {
 						err = fmt.Errorf("%w for input %q", err, b.inputName(item))
@@ -49,7 +52,7 @@ func (b Builder[I]) PrefixBy(dir func(I) string, js ...Jenny[I]) Jenny[I] {
 					continue
 				}
 			}
-			fl, err := sub.Prefix(d).gen(item)
+			fl, err := sub.Prefix(d).gen(obs, item)
 			if err != nil {
 				errs = append(errs, err)
 				continue
@@ -59,6 +62,6 @@ func (b Builder[I]) PrefixBy(dir func(I) string, js ...Jenny[I]) Jenny[I] {
 		if len(errs) != 0 {
 			return nil, errors.Join(errs...)
 		}
-		return all, all.Validate()
+		return all, checked(obs, "PrefixBy", all.Validate())
 	}, &node{op: opPrefixBy, in: reflect.TypeFor[I](), fn: funcSymbol(dir), children: describeAll(js)})
 }

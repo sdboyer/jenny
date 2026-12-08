@@ -130,6 +130,16 @@
 // [FS.VerifyFS] checks against any [io/fs.FS] instead, and both report each
 // file that drifted as a [DriftError].
 //
+// # Observing a run
+//
+// [Jenny.GenerateWith] runs a jenny as [Jenny.Generate] does, and tells an
+// observer of each call it makes as the call returns: each generator func,
+// adapter func and [FileMapper], with what it was given and what it returned,
+// and each check of jenny's own that fails (see [Call]). Generate returns one
+// error that joins every failure, each labeled; an observer sees each failure
+// on its own, as the func returned it. That serves logging and telemetry, and
+// a test framework that judges each generator's result apart from the rest.
+//
 // # Drawing a pipeline
 //
 // [Jenny.Mermaid] draws a jenny as a Mermaid flowchart, from its declaration

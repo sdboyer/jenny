@@ -267,17 +267,24 @@ func (d *diagram) output(from string, count []string, dir string) {
 // named func, and otherwise by the expression Map was called with, given
 // DiagramDocs, or the call's position, without.
 func (d *diagram) mapperLabel(n *node) string {
-	if n.fn.name != "" {
-		return n.fn.name
-	}
-	if d.src == nil || d.err != nil {
-		return fmt.Sprintf("@%s:%d", n.site.file, n.site.line)
+	if n.fn.name != "" || d.src == nil || d.err != nil {
+		return mapperName(n)
 	}
 	label, err := d.src.mapArg(n.site)
 	if err != nil {
 		d.err = err
 	}
 	return label
+}
+
+// mapperName names the FileMapper given to a Map without reading source: by
+// its own name if it's a named func, and otherwise by the position of the Map
+// call.
+func mapperName(n *node) string {
+	if n.fn.name != "" {
+		return n.fn.name
+	}
+	return fmt.Sprintf("@%s:%d", n.site.file, n.site.line)
 }
 
 func (d *diagram) typeClick(id string, t reflect.Type) {

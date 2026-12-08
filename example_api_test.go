@@ -174,6 +174,41 @@ func ExamplePrefix() {
 	// pkg/registry/registry_test.go (RegistryTest)
 }
 
+// GenerateWith tells an observer of each call a jenny makes, as it returns.
+// The observer sees each generator func's error as the func returned it,
+// before jenny labels it with the jenny and the input, and each func's Files
+// as the func made them, before Prefix places them.
+func ExampleJenny_GenerateWith() {
+	str := jenny.For[string](jenny.InputName(func(s string) string { return s }))
+	j := jenny.Pipeline(
+		str.New("Go", func(s string) (jenny.File, error) {
+			if strings.ToLower(s) != s {
+				return nil, errors.New("not lower case")
+			}
+			return jenny.NewFile(s+".go", nil), nil
+		}),
+		str.New("Index", func(...string) (jenny.File, error) { return jenny.NewFile("index.go", nil), nil }),
+	).Prefix("gen")
+
+	logCall := func(c jenny.Call) {
+		fmt.Print(c.Kind, " ", c.Name, " ", c.In)
+		for _, f := range c.Files {
+			fmt.Print(" ", f.Path())
+		}
+		if c.Err != nil {
+			fmt.Print(" error: ", c.Err)
+		}
+		fmt.Println()
+	}
+	_, err := j.GenerateWith(logCall, "user", "Team")
+	fmt.Println("returned:", err)
+	// Output:
+	// generator Go [user] user.go
+	// generator Go [Team] error: not lower case
+	// generator Index [user Team] index.go
+	// returned: Go: not lower case for input "Team"
+}
+
 // The usual generator main: write files, or in CI, verify that the files on
 // disk are up to date.
 func ExampleFS_Verify() {
