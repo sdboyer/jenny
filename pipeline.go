@@ -12,13 +12,13 @@ import (
 // does not modify paths, and it is an error for two Files to have the same
 // path (per [Files.Validate]).
 func Pipeline[I Input](js ...Jenny[I]) Jenny[I] {
-	return newJenny(func(in ...I) (Files, error) {
+	return newJenny(func(obs func(Call), in ...I) (Files, error) {
 		var (
 			all  Files
 			errs []error
 		)
 		for _, j := range js {
-			fl, err := j.gen(in...)
+			fl, err := j.gen(obs, in...)
 			if err != nil {
 				errs = append(errs, err)
 				continue
@@ -28,7 +28,7 @@ func Pipeline[I Input](js ...Jenny[I]) Jenny[I] {
 		if len(errs) != 0 {
 			return nil, errors.Join(errs...)
 		}
-		return all, all.Validate()
+		return all, checked(obs, "Pipeline", all.Validate())
 	}, &node{op: opPipeline, in: reflect.TypeFor[I](), children: describeAll(js)})
 }
 

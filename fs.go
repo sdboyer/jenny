@@ -278,7 +278,7 @@ func BytesMapper(fn func(f File, data []byte) ([]byte, error)) FileMapper {
 // Map creates a new FS by passing each file in the receiver FS through the
 // provided [FileMapper].
 func (fs *FS) Map(fn FileMapper) (*FS, error) {
-	nflist, err := mapFiles(fs.AsFiles(), fn)
+	nflist, err := mapFiles(nil, "", fs.AsFiles(), fn)
 	if err != nil {
 		return nil, err
 	}

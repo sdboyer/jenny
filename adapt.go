@@ -26,32 +26,49 @@ func (b Builder[P]) Adapt[A Input, F AdaptFunc[P, A]](fn F, js ...Jenny[A]) Jenn
 	sub := Pipeline(js...)
 	drop := dropNil[A]()
 
-	adapted := func(as []A, err error) (Files, error) {
+	n := &node{op: opAdapt, in: reflect.TypeFor[P](), out: reflect.TypeFor[A](), fn: funcSymbol(fn), children: describeAll(js)}
+	name := funcLabel(n.fn)
+
+	// adapted takes what a call of fn returned when given in: it tells obs of
+	// the call, and runs the pipeline over the As.
+	adapted := func(obs func(Call), in []P, as []A, err error) (Files, error) {
+		if obs != nil {
+			c := Call{Kind: Adapter, Name: name, In: anys(in), Err: err}
+			if err == nil {
+				c.Out = anys(as)
+			}
+			obs(c)
+		}
 		if err != nil {
 			return nil, fmt.Errorf("adapter failed: %w", err)
 		}
-		return sub.gen(drop(as)...)
+		return sub.gen(obs, drop(as)...)
 	}
 
-	n := &node{op: opAdapt, in: reflect.TypeFor[P](), out: reflect.TypeFor[A](), fn: funcSymbol(fn), children: describeAll(js)}
-	var run func(...P) (Files, error)
+	var run func(func(Call), ...P) (Files, error)
 	switch f := any(fn).(type) {
 	case func(P) (A, error):
-		run = b.each(func(in P) (Files, error) {
+		run = b.each(func(obs func(Call), in P) (Files, error) {
 			a, err := f(in)
-			return adapted([]A{a}, err)
+			return adapted(obs, []P{in}, []A{a}, err)
 		})
 	case func(P) ([]A, error):
-		run = b.each(func(in P) (Files, error) { return adapted(f(in)) })
+		run = b.each(func(obs func(Call), in P) (Files, error) {
+			as, err := f(in)
+			return adapted(obs, []P{in}, as, err)
+		})
 		n.manyOut = true
 	case func(...P) (A, error):
-		run = func(in ...P) (Files, error) {
+		run = func(obs func(Call), in ...P) (Files, error) {
 			a, err := f(in...)
-			return adapted([]A{a}, err)
+			return adapted(obs, in, []A{a}, err)
 		}
 		n.manyIn = true
 	case func(...P) ([]A, error):
-		run = func(in ...P) (Files, error) { return adapted(f(in...)) }
+		run = func(obs func(Call), in ...P) (Files, error) {
+			as, err := f(in...)
+			return adapted(obs, in, as, err)
+		}
 		n.manyIn, n.manyOut = true, true
 	default:
 		panic(fmt.Sprintf("unreachable: %T is not an AdaptFunc", fn))
